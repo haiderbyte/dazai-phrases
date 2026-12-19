@@ -1,0 +1,30 @@
+name: Generate phrases
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gen.py'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Generate one million phrases
+        run: python3 gen.py --count 1000000 --out phrases
+      - name: Run 23 uniqueness tests
+        run: python3 gen.py --test 23 --out phrases
+      - name: Commit phrases
+        run: |
+          git config user.name "dazai-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add phrases
+          git commit -m "توليد مليون عبارة + تقرير اختبار 23 جولة" || echo "nothing to commit"
+          git push
